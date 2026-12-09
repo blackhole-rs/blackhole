@@ -16,6 +16,14 @@ struct Args {
     #[arg(long, env = "BLACKHOLE_TRANSIT_LISTEN", default_value = "0.0.0.0:4001")]
     listen: SocketAddr,
 
+    /// Address to bind the WebSocket listener on, for browser clients. Pairs with TCP peers.
+    #[arg(
+        long,
+        env = "BLACKHOLE_TRANSIT_WS_LISTEN",
+        default_value = "0.0.0.0:4002"
+    )]
+    ws_listen: SocketAddr,
+
     /// Seconds to hold an unpaired connection waiting for its peer before dropping it.
     #[arg(long, env = "BLACKHOLE_TRANSIT_WAIT_SECS", default_value_t = 60)]
     wait_secs: u64,
@@ -31,5 +39,10 @@ async fn main() -> Result<()> {
         .init();
 
     let args = Args::parse();
-    server::run(args.listen, Duration::from_secs(args.wait_secs)).await
+    server::run(
+        args.listen,
+        Some(args.ws_listen),
+        Duration::from_secs(args.wait_secs),
+    )
+    .await
 }
