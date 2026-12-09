@@ -29,8 +29,13 @@ use std::{
     collections::HashSet,
     net::{IpAddr, SocketAddr},
     sync::Arc,
-    time::Instant,
 };
+
+// `std::time::Instant` panics in the browser, where there is no monotonic clock syscall.
+#[cfg(not(target_family = "wasm"))]
+use std::time::Instant;
+#[cfg(target_family = "wasm")]
+use wasmtimer::std::Instant;
 
 mod crypto;
 mod transport;
