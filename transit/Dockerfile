@@ -26,5 +26,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY --from=builder /workspace/target/release/blackhole-transit /usr/local/bin/blackhole-transit
 
 ENV BLACKHOLE_TRANSIT_LISTEN=0.0.0.0:4001
-EXPOSE 4001
+ENV BLACKHOLE_TRANSIT_WS_LISTEN=0.0.0.0:4002
+EXPOSE 4001 4002
 ENTRYPOINT ["/usr/local/bin/blackhole-transit"]
