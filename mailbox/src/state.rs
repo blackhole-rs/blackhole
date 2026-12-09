@@ -143,9 +143,15 @@ impl Store for InMemoryStore {
     ) -> Result<Option<String>> {
         let mut apps = self.apps.lock().unwrap();
         let app = apps.entry(appid.to_string()).or_default();
-        let Some(entry) = app.nameplates.get_mut(nameplate) else {
-            return Ok(None);
-        };
+        // Claiming a nameplate nobody allocated creates it. This is how a sender picks
+        // their own code (`send --code`), and matches the reference mailbox server.
+        let entry = app
+            .nameplates
+            .entry(nameplate.to_string())
+            .or_insert_with(|| NameplateEntry {
+                mailbox_id: new_mailbox_id(),
+                sides: HashSet::new(),
+            });
         entry.sides.insert(side.to_string());
         let mailbox_id = entry.mailbox_id.clone();
         let mb = app
@@ -364,10 +370,12 @@ mod test {
     }
 
     #[tokio::test]
-    async fn claim_unknown_nameplate_returns_none() {
+    async fn claim_unallocated_nameplate_creates_it() {
         let s = InMemoryStore::new();
-        let result = s.claim_nameplate("app", "9999", "alice").await.unwrap();
-        assert!(result.is_none());
+        let alice = s.claim_nameplate("app", "9999", "alice").await.unwrap();
+        let bob = s.claim_nameplate("app", "9999", "bob").await.unwrap();
+        assert!(alice.is_some());
+        assert_eq!(alice, bob);
     }
 
     #[tokio::test]

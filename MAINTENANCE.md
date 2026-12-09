@@ -4,7 +4,7 @@ Notes for maintainers of the Blackhole Rust workspace.
 
 ## Syncing from upstream
 
-This repository is a fork of [`magic-wormhole/magic-wormhole.rs`](https://github.com/magic-wormhole/magic-wormhole.rs) (EUPL-1.2). To pull in upstream changes:
+This repository started from [`magic-wormhole/magic-wormhole.rs`](https://github.com/magic-wormhole/magic-wormhole.rs) v0.8.0 (EUPL-1.2) and is now a standalone repository: it is no longer part of the upstream fork network on GitHub, so there is no "Sync fork" button. Upstream changes can still be pulled in by hand:
 
 ```sh
 git remote add upstream https://github.com/magic-wormhole/magic-wormhole.rs.git   # one-time

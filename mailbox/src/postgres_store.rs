@@ -114,14 +114,19 @@ impl Store for PostgresStore {
     ) -> StoreResult<Option<String>> {
         let mut tx = self.pool.begin().await?;
         let row: Option<(String,)> = sqlx::query_as(
-            "UPDATE nameplates SET sides = \
-             CASE WHEN $3 = ANY(sides) THEN sides ELSE array_append(sides, $3) END \
-             WHERE appid = $1 AND nameplate = $2 \
+            // Claiming a nameplate nobody allocated creates it (`send --code`), as the
+            // reference mailbox server does.
+            "INSERT INTO nameplates (appid, nameplate, mailbox_id, sides) \
+             VALUES ($1, $2, $4, ARRAY[$3]::text[]) \
+             ON CONFLICT (appid, nameplate) DO UPDATE SET sides = \
+             CASE WHEN $3 = ANY(nameplates.sides) THEN nameplates.sides \
+             ELSE array_append(nameplates.sides, $3) END \
              RETURNING mailbox_id",
         )
         .bind(appid)
         .bind(nameplate)
         .bind(side)
+        .bind(new_mailbox_id())
         .fetch_optional(&mut *tx)
         .await?;
 
