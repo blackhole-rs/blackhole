@@ -1,6 +1,7 @@
 services:
   postgres:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_DB: blackhole
       POSTGRES_USER: blackhole
@@ -8,7 +9,8 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      # Loopback only by default: the database must never be reachable from the internet.
+      - "${POSTGRES_PORT:-127.0.0.1:5432}:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U blackhole -d blackhole"]
       interval: 2s
@@ -19,6 +21,7 @@ services:
     build:
       context: .
       dockerfile: mailbox/Dockerfile
+    restart: unless-stopped
     environment:
       DATABASE_URL: postgres://blackhole:${POSTGRES_PASSWORD:-blackhole-dev}@postgres:5432/blackhole
       RUST_LOG: ${RUST_LOG:-info}
@@ -32,10 +35,13 @@ services:
     build:
       context: .
       dockerfile: transit/Dockerfile
+    restart: unless-stopped
     environment:
       RUST_LOG: ${RUST_LOG:-info}
     ports:
       - "${TRANSIT_PORT:-4001}:4001"
+      # WebSocket endpoint for browser clients. Put a TLS-terminating proxy in front of it in production.
+      - "${TRANSIT_WS_PORT:-127.0.0.1:4002}:4002"
 
 volumes:
   postgres-data:

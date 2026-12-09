@@ -31,8 +31,8 @@ This repository is the Rust core of Blackhole: the protocol library, the CLI cli
 ```
 .            library crate `blackhole` — protocol, transit, transfer
 cli/         binary crate `blackhole-cli` — `blackhole` CLI
-mailbox/     binary crate `blackhole-mailbox` — rendezvous server (WIP)
-transit/     binary crate `blackhole-transit` — transit relay (WIP)
+mailbox/     binary crate `blackhole-mailbox` — rendezvous server
+transit/     binary crate `blackhole-transit` — transit relay (TCP and WebSocket)
 ```
 
 ## Quick start
@@ -44,7 +44,7 @@ cargo check --workspace
 # Run the CLI
 cargo run --bin blackhole -- --help
 
-# Run a server (skeletons today, real implementations coming)
+# Run the servers (mailbox on :4000, transit on :4001 TCP and :4002 WebSocket)
 cargo run -p blackhole-mailbox
 cargo run -p blackhole-transit
 ```
@@ -53,10 +53,10 @@ cargo run -p blackhole-transit
 
 | Component | State |
 | --- | --- |
-| `blackhole` (library) | Working — fork of `magic-wormhole.rs` |
-| `blackhole-cli` | Working — sends/receives via upstream relays for now |
-| `blackhole-mailbox` | Skeleton — port of Python `magic-wormhole-mailbox-server` is the next milestone |
-| `blackhole-transit` | Skeleton — port of Python `magic-wormhole-transit-relay` to follow |
+| `blackhole` (library) | Working — derived from `magic-wormhole.rs` |
+| `blackhole-cli` | Working — uses `relay.blackhole.rs` and `transit.blackhole.rs` by default |
+| `blackhole-mailbox` | Working — port of Python `magic-wormhole-mailbox-server`, Postgres or in-memory |
+| `blackhole-transit` | Working — port of Python `magic-wormhole-transit-relay`; pairs TCP and WebSocket (browser) peers |
 
 ## Contributing
 
@@ -64,7 +64,7 @@ Read [AI_POLICY.md](./AI_POLICY.md) before opening a PR or issue. We use [`vouch
 
 ## Credit
 
-This project is a fork of [`magic-wormhole.rs`](https://github.com/magic-wormhole/magic-wormhole.rs) by Fina Wilke, piegames, Brian Warner, and contributors. The wormhole protocol is the work of Brian Warner and the [magic-wormhole](https://github.com/magic-wormhole/magic-wormhole) project. Mailbox and transit servers are ports of the Python reference implementations.
+This project is derived from [`magic-wormhole.rs`](https://github.com/magic-wormhole/magic-wormhole.rs) by Fina Wilke, piegames, Brian Warner, and contributors. The wormhole protocol is the work of Brian Warner and the [magic-wormhole](https://github.com/magic-wormhole/magic-wormhole) project. Mailbox and transit servers are ports of the Python reference implementations.
 
 ## License
 

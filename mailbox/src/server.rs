@@ -458,23 +458,35 @@ mod test {
     }
 
     #[tokio::test]
-    async fn claim_unknown_nameplate_returns_error() {
+    async fn claim_unallocated_nameplate_creates_it() {
         let addr = spawn_server().await;
-        let mut ws = connect(addr).await;
-        assert_eq!(recv(&mut ws).await["type"], "welcome");
 
+        // The sender picks its own nameplate instead of asking the server for one.
+        let mut a = connect(addr).await;
+        assert_eq!(recv(&mut a).await["type"], "welcome");
         send(
-            &mut ws,
-            json!({"type": "bind", "appid": "test", "side": "x"}),
+            &mut a,
+            json!({"type": "bind", "appid": "test", "side": "a"}),
         )
         .await;
-        assert_eq!(recv(&mut ws).await["type"], "ack");
+        assert_eq!(recv(&mut a).await["type"], "ack");
+        send(&mut a, json!({"type": "claim", "nameplate": "9999"})).await;
+        let claimed_a = recv_until(&mut a, "claimed").await;
 
-        send(&mut ws, json!({"type": "claim", "nameplate": "9999"})).await;
-        let _ = recv_until(&mut ws, "ack").await;
-        let err = recv(&mut ws).await;
-        assert_eq!(err["type"], "error");
-        assert_eq!(err["error"], "unknown nameplate");
+        // The receiver claiming the same nameplate lands in the same mailbox.
+        let mut b = connect(addr).await;
+        assert_eq!(recv(&mut b).await["type"], "welcome");
+        send(
+            &mut b,
+            json!({"type": "bind", "appid": "test", "side": "b"}),
+        )
+        .await;
+        assert_eq!(recv(&mut b).await["type"], "ack");
+        send(&mut b, json!({"type": "claim", "nameplate": "9999"})).await;
+        let claimed_b = recv_until(&mut b, "claimed").await;
+
+        assert!(claimed_a["mailbox"].is_string());
+        assert_eq!(claimed_a["mailbox"], claimed_b["mailbox"]);
     }
 
     #[tokio::test]
