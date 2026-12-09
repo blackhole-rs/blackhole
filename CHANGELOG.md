@@ -9,7 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- New workspace crates: `blackhole-mailbox` (rendezvous server, skeleton) and `blackhole-transit` (transit relay, skeleton).
+- New workspace crates: `blackhole-mailbox` (rendezvous server) and `blackhole-transit` (transit relay).
+- `blackhole-transit` accepts WebSocket connections (port 4002 by default) and pairs them with TCP peers, so browser clients can transfer with CLI clients.
 - `AI_POLICY.md` and `vouch` integration for contribution gating.
 - URI scheme parser accepts both `blackhole-transfer:` (primary) and legacy `wormhole-transfer:` for inbound compatibility with magic-wormhole share links.
 
@@ -22,9 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Outbound URI scheme: `wormhole-transfer:` → `blackhole-transfer:`.
 - License: `blackhole` (library) and `blackhole-cli` remain EUPL-1.2 (preserved from upstream). New `blackhole-mailbox` and `blackhole-transit` crates are MIT, matching their Python upstreams.
 
-### Notes
+### Fixed
 
-The default mailbox and transit URLs point at infrastructure that is not yet deployed. The CLI will fail to send/receive until the Blackhole servers are running. Override with `--rendezvous-server` / `--relay-server` to use a different mailbox in the meantime.
+- `blackhole-mailbox`: claiming a nameplate that was never allocated now creates it instead of failing with "unknown nameplate", so `blackhole send --code <code>` works.
 
 ---
 

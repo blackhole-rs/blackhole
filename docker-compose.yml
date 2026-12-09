@@ -40,6 +40,8 @@ services:
       RUST_LOG: ${RUST_LOG:-info}
     ports:
       - "${TRANSIT_PORT:-4001}:4001"
+      # WebSocket endpoint for browser clients. Put a TLS-terminating proxy in front of it in production.
+      - "${TRANSIT_WS_PORT:-127.0.0.1:4002}:4002"
 
 volumes:
   postgres-data:
